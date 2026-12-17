@@ -2,7 +2,6 @@ import streamlit as st
 from google import genai
 from PIL import Image
 
-# 1. Page Setup (Sidebar starts expanded so judges see it right away)
 st.set_page_config(
     page_title="WhatsApp Forward Checker",
     page_icon="🔍",
@@ -12,13 +11,17 @@ st.set_page_config(
 st.title("🔍 WhatsApp Forward & Fake News Detector")
 st.write("Paste a suspicious message OR upload a WhatsApp screenshot to check for red flags.")
 
-# 2. Sidebar Settings
+# Sidebar Settings (Automatically loads your hidden Secret key!)
 st.sidebar.header("⚙️ Settings")
-api_key = st.sidebar.text_input("Enter your Gemini API Key:", type="password")
+default_key = st.secrets.get("GEMINI_API_KEY", "")
+api_key = st.sidebar.text_input(
+    "Gemini API Key (Built-in key active):",
+    value=default_key,
+    type="password"
+)
 language = st.sidebar.selectbox("Explain results in:", ["English", "Kannada", "Hindi"])
-st.sidebar.info("Tip: Get a free API key from Google AI Studio.")
 
-# 3. Tabs for Text vs Screenshot
+# Tabs for Text vs Screenshot
 tab1, tab2 = st.tabs(["📝 Paste Text", "📸 Upload Screenshot"])
 
 user_text = ""
@@ -46,10 +49,10 @@ with tab2:
         uploaded_image = Image.open(uploaded_file)
         st.image(uploaded_image, caption="Uploaded Screenshot", width=300)
 
-# 4. Analyze Button with Automatic Backup Models
+# Analyze Button
 if st.button("Check Message", type="primary"):
     if not api_key:
-        st.error("Please enter your Gemini API key in the left sidebar first.")
+        st.error("Please enter a Gemini API key in the left sidebar first.")
     elif not user_text.strip() and uploaded_image is None:
         st.warning("Please paste a message or upload a screenshot first.")
     else:
@@ -68,7 +71,6 @@ if st.button("Check Message", type="primary"):
 
             contents = [prompt, uploaded_image] if uploaded_image else [prompt, user_text]
 
-            # Try primary model first, fall back automatically if busy (503)
             models_to_try = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
             response = None
             last_error = ""
