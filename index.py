@@ -11,15 +11,13 @@ st.set_page_config(
 st.title("🔍 WhatsApp Forward & Fake News Detector")
 st.write("Paste a suspicious message OR upload a WhatsApp screenshot to check for red flags.")
 
-# Sidebar Settings (Automatically loads your hidden Secret key!)
+# Sidebar Settings (Your secret key stays 100% hidden on the server!)
 st.sidebar.header("⚙️ Settings")
-default_key = st.secrets.get("GEMINI_API_KEY", "")
-api_key = st.sidebar.text_input(
-    "Gemini API Key (Built-in key active):",
-    value=default_key,
-    type="password"
-)
 language = st.sidebar.selectbox("Explain results in:", ["English", "Kannada", "Hindi"])
+
+# Optional override box (stays completely blank!)
+custom_key = st.sidebar.text_input("Optional: Use your own Gemini API Key", type="password")
+api_key = custom_key if custom_key else st.secrets.get("GEMINI_API_KEY", "")
 
 # Tabs for Text vs Screenshot
 tab1, tab2 = st.tabs(["📝 Paste Text", "📸 Upload Screenshot"])
@@ -52,7 +50,7 @@ with tab2:
 # Analyze Button
 if st.button("Check Message", type="primary"):
     if not api_key:
-        st.error("Please enter a Gemini API key in the left sidebar first.")
+        st.error("API key is missing. Please check Streamlit Secrets or enter a key in the sidebar.")
     elif not user_text.strip() and uploaded_image is None:
         st.warning("Please paste a message or upload a screenshot first.")
     else:
